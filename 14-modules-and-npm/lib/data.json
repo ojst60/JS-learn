@@ -1,0 +1,5 @@
+{
+  "appName": "JsLearn",
+  "version": 1,
+  "features": ["modules", "npm"]
+}

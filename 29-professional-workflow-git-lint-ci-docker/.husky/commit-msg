@@ -1,0 +1,4 @@
+#!/bin/sh
+# Receives the path of the file holding the commit message. Production repos use @commitlint/cli with
+# @commitlint/config-conventional here; hooks/commit-msg.js is a 20-line version of the same rule.
+node hooks/commit-msg.js "$1"

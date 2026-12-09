@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main>
+    <h1><%= title %></h1>
+    <p>EJS: <code>&lt;%= value %&gt;</code> HTML-escapes, <code>&lt;%- value %&gt;</code> inserts raw HTML (only for trusted markup).</p>
+    <ul>
+      <% for (const item of items) { %>
+        <li><%= item %></li>
+      <% } %>
+    </ul>
+    <p>Your input, escaped: <strong id="user-input"><%= userInput %></strong></p>
+    <p><a href="/">Back to the React page</a></p>
+  </main>
+</body>
+</html>

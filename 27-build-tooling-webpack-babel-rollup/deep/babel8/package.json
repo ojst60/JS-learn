@@ -1,0 +1,13 @@
+{
+  "name": "jslearn-27-babel8-lab",
+  "private": true,
+  "type": "module",
+  "description": "npm workspace of topic 27: Babel 8 installed beside the topic's Babel 7 (README §24). Installed by the topic's own `npm install`.",
+  "devDependencies": {
+    "@babel/core": "^8.1.3",
+    "@babel/preset-env": "^8.0.7",
+    "@babel/preset-react": "^8.0.1",
+    "babel-loader": "^10.1.1",
+    "babel-plugin-polyfill-corejs3": "^1.0.0"
+  }
+}

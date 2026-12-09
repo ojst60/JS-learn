@@ -1,0 +1,20 @@
+{
+  "name": "jslearn-28-analytics",
+  "private": true,
+  "type": "module",
+  "description": "Topic 28: analytics data layers, event schemas, consent, tag managers and third-party scripts. Run `npm install` once, then `node index.js`.",
+  "scripts": {
+    "start": "node index.js",
+    "build": "node build.js",
+    "check": "node check.js",
+    "serve": "node serve.js"
+  },
+  "dependencies": {
+    "@sinclair/typebox": "^0.34.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "jsdom": "^26.0.0",
+    "typebox": "^1.4.7"
+  }
+}

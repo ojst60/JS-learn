@@ -1,0 +1,6 @@
+[
+  { "id": 1, "name": "Ada Lovelace", "role": "admin" },
+  { "id": 2, "name": "Linus Torvalds", "role": "user" },
+  { "id": 3, "name": "Grace Hopper", "role": "admin" },
+  { "id": 4, "name": "Margaret Hamilton", "role": "user" }
+]

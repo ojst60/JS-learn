@@ -1,0 +1,16 @@
+{
+  "name": "jslearn-14",
+  "version": "1.0.0",
+  "private": true,
+  "description": "No dependencies. This file exists so §2.3/§6.1 can demonstrate the exports and imports fields and self-referencing by package name. There is deliberately no \"type\" field: .js files here stay CommonJS.",
+  "exports": {
+    ".": { "import": "./lib/math.mjs", "require": "./lib/math.cjs" },
+    "./math": { "import": "./lib/math.mjs", "require": "./lib/math.cjs" },
+    "./data": "./lib/data.json",
+    "./lib/*": "./lib/*"
+  },
+  "imports": {
+    "#lib/*": "./lib/*",
+    "#math": { "import": "./lib/math.mjs", "require": "./lib/math.cjs" }
+  }
+}

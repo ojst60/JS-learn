@@ -1,0 +1,17 @@
+/* Syntax colours for highlight.js, chosen for at least 4.5:1 contrast on --code-bg in both themes (checked by axe). */
+.hljs { color: var(--ink); }
+.hljs-keyword, .hljs-selector-tag, .hljs-meta .hljs-keyword { color: #a3122a; }
+.hljs-string, .hljs-regexp, .hljs-template-tag { color: #0a3069; }
+.hljs-number, .hljs-literal, .hljs-attr { color: #0b4a96; }
+.hljs-comment, .hljs-quote { color: #565c66; font-style: italic; }
+.hljs-title, .hljs-title.function_, .hljs-title.class_ { color: #5b2fa8; }
+.hljs-built_in, .hljs-variable, .hljs-params, .hljs-property { color: #7a3300; }
+.hljs-subst, .hljs-template-variable { color: var(--ink); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hljs-keyword, :root:not([data-theme="light"]) .hljs-selector-tag { color: #ff8f85; }
+  :root:not([data-theme="light"]) .hljs-string, :root:not([data-theme="light"]) .hljs-regexp, :root:not([data-theme="light"]) .hljs-template-tag { color: #a5d6ff; }
+  :root:not([data-theme="light"]) .hljs-number, :root:not([data-theme="light"]) .hljs-literal, :root:not([data-theme="light"]) .hljs-attr { color: #8cc8ff; }
+  :root:not([data-theme="light"]) .hljs-comment, :root:not([data-theme="light"]) .hljs-quote { color: #a2a8b3; }
+  :root:not([data-theme="light"]) .hljs-title, :root:not([data-theme="light"]) .hljs-title.function_, :root:not([data-theme="light"]) .hljs-title.class_ { color: #d8b9ff; }
+  :root:not([data-theme="light"]) .hljs-built_in, :root:not([data-theme="light"]) .hljs-variable, :root:not([data-theme="light"]) .hljs-params, :root:not([data-theme="light"]) .hljs-property { color: #ffb77a; }
+}

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Widget</title><style>body{font-family:system-ui,sans-serif;margin:8px}</style></head>
+<body>
+  <button id="rec">Recommendation clicked → postMessage to parent</button>
+  <script>
+    document.getElementById("rec").addEventListener("click", () => {
+      // The widget knows nothing about GTM or Mixpanel; it reports an event to its host
+      parent.postMessage({ type: "analytics", event: "addToCart", payload: { sku: "777777", price: 15, currency: "USD", source: "recommendations" } }, location.origin);
+    });
+  </script>
+</body>
+</html>

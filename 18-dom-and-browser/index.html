@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>18. DOM and Browser — demo</title>
+  <style>
+    :root { --accent: #0a7; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 16px; max-width: 900px; margin-inline: auto; background: #fff; color: #222; transition: background .2s, color .2s; }
+    body.dark { background: #1b1b1f; color: #eee; }
+    h1 { margin-top: 0; }
+    section { border: 1px solid #ccc4; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+    section h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--accent); }
+    button { cursor: pointer; padding: 6px 12px; border-radius: 6px; border: 1px solid #8884; background: #eee; }
+    body.dark button { background: #333; color: #eee; }
+    .card { display: inline-block; border: 1px solid #8886; border-radius: 6px; padding: 8px 12px; margin: 4px; }
+    .card.selected { outline: 2px solid var(--accent); }
+    .ok { color: #0a7; font-weight: 600; }
+    .box { padding: 16px; border: 2px solid #8886; margin: 8px 0; }
+    #inner { background: #0a71; }
+    #log { font-family: ui-monospace, monospace; font-size: 12px; white-space: pre-wrap; background: #8881; padding: 8px; border-radius: 6px; max-height: 320px; overflow: auto; }
+    #list li { display: flex; gap: 8px; align-items: center; padding: 2px 0; }
+    #list li button { padding: 0 6px; }
+    mark { background: #fd0; }
+    #anim-box { width: 40px; height: 40px; background: var(--accent); border-radius: 6px; will-change: transform; }
+    .hidden { display: none; }
+    pre { background: #8881; padding: 8px; border-radius: 6px; overflow: auto; }
+    table { border-collapse: collapse; }
+    td, th { border: 1px solid #8886; padding: 4px 8px; text-align: left; }
+  </style>
+  <!-- defer: the script downloads now but runs after the whole document is parsed -->
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <h1 id="title">DOM demo</h1>
+  <p>Open DevTools (F12) and watch the <b>Console</b> while you interact. Each section matches the README.</p>
+
+  <section id="s3">
+    <h2>§3–5 Select, read, change</h2>
+    <div id="cards">
+      <div class="card" data-price="12.5" data-name="Book">Book — $12.50</div>
+      <div class="card" data-price="799" data-name="Phone">Phone — $799</div>
+      <div class="card" data-price="3" data-name="Pen">Pen — $3</div>
+    </div>
+    <p>Status: <span id="status">loading…</span> · Total: <span id="total">?</span></p>
+    <button id="theme-btn">Dark</button>
+  </section>
+
+  <section id="s6">
+    <h2>§6 Create, insert, remove</h2>
+    <ul id="list"></ul>
+    <input id="new-item" placeholder="New item, press Enter">
+    <button id="add-btn">Add</button>
+    <template id="item-tpl">
+      <li><span class="text"></span><button class="up" title="move up">↑</button><button class="down" title="move down">↓</button><button class="del" title="remove">✕</button></li>
+    </template>
+  </section>
+
+  <section id="s7">
+    <h2>§7 Events</h2>
+    <button id="counter-btn">Clicked <span id="counter">0</span> times</button>
+    <button id="once-btn">Fires once</button>
+    <div id="outer" class="box">outer
+      <div id="middle" class="box">middle
+        <div id="inner" class="box">inner (click me)</div>
+      </div>
+    </div>
+    <label>Type: <input id="name-input" placeholder="your name"></label>
+    <span id="greeting"></span>
+    <p><kbd>Enter</kbd> adds to the list · <kbd>Esc</kbd> clears · <kbd>Ctrl/Cmd+K</kbd> focuses</p>
+  </section>
+
+  <section id="s8">
+    <h2>§8 Forms</h2>
+    <form id="signup" novalidate>
+      <label>Email <input name="email" type="email" required></label>
+      <label>Age <input name="age" type="number" min="18" max="120" value="30"></label>
+      <label>Plan
+        <select name="plan"><option value="free">Free</option><option value="pro">Pro</option></select>
+      </label>
+      <label>Password <input name="password" type="password" minlength="6" required></label>
+      <label>Confirm <input name="confirm" type="password" required></label>
+      <label><input name="terms" type="checkbox"> I agree</label>
+      <button type="submit">Sign up</button>
+    </form>
+    <pre id="form-out"></pre>
+  </section>
+
+  <section id="s9">
+    <h2>§9 Animation</h2>
+    <div id="anim-box"></div>
+    <button id="anim-toggle">Pause</button>
+  </section>
+
+  <section id="s10">
+    <h2>§10 Browser APIs</h2>
+    <button id="fetch-btn">Fetch data.json</button>
+    <button id="fetch-404-btn">Fetch missing</button>
+    <div id="fetch-out"></div>
+    <p>localStorage visits: <span id="visits">?</span> <button id="clear-storage">Clear</button></p>
+    <p>URL: <code id="url-info"></code></p>
+    <div id="sentinel" style="height: 1px"></div>
+  </section>
+
+  <section>
+    <h2>Page log</h2>
+    <div id="log"></div>
+  </section>
+</body>
+</html>

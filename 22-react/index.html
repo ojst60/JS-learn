@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>22. React — demo</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 16px; max-width: 900px; margin-inline: auto; background: #fff; color: #222; }
+    section { border: 1px solid #ccc4; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+    h2 { font-size: 1.05rem; margin: 0 0 8px; color: #0a7; }
+    button { cursor: pointer; padding: 4px 10px; margin: 2px; border-radius: 6px; border: 1px solid #8884; background: #eee; }
+    button[aria-pressed="true"] { background: #0a7; color: #fff; }
+    input { padding: 4px 8px; margin: 2px; }
+    .done { text-decoration: line-through; opacity: .6; }
+    .box { padding: 8px; border-radius: 6px; margin: 4px 0; }
+    .box.light { background: #f3f3f3; } .box.dark { background: #222; color: #eee; }
+    .columns { columns: 3; padding-left: 20px; }
+    .overlay { position: fixed; inset: 0; background: #0007; display: grid; place-items: center; }
+    .modal { background: #fff; color: #222; padding: 16px; border-radius: 8px; min-width: 260px; }
+    .chart { display: flex; align-items: flex-end; gap: 4px; height: 64px; }
+    .bar { width: 24px; background: #0a7; }
+    .routed nav { margin-bottom: 6px; } .routed a.active { font-weight: 700; }
+    .exercise { border-top: 1px dashed #8886; padding-top: 6px; }
+    .exercise h3 { font-size: .95rem; margin: 6px 0; } .todo { color: #a60; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div id="modal-root"></div>
+  <script type="module" src="./dist/main.js"></script>
+</body>
+</html>

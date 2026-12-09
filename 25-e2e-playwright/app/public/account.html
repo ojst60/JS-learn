@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account — Playwright Playground</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header><nav></nav></header>
+  <main>
+    <h1 id="greeting">Loading…</h1>
+    <button id="logout" hidden>Sign out</button>
+  </main>
+  <script src="/nav.js"></script>
+  <script>
+    (async () => {
+      const res = await fetch("/api/me");
+      if (!res.ok) { location.href = "/login.html"; return; }
+      const { name } = await res.json();
+      document.getElementById("greeting").textContent = `Welcome, ${name}`;
+      const logout = document.getElementById("logout");
+      logout.hidden = false;
+      logout.addEventListener("click", async () => {
+        await fetch("/api/logout", { method: "POST" });
+        location.href = "/";
+      });
+    })();
+  </script>
+</body>
+</html>

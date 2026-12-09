@@ -1,0 +1,16 @@
+<!-- ko if: isEmpty -->
+<p class="cart-empty" data-bind="i18nText: 'lang_cart_empty'"></p>
+<!-- /ko -->
+<ul class="cart-items" data-bind="foreach: { data: items, as: 'item' }">
+  <li class="cart-item" data-bind="attr: { 'data-id': item.id }, css: { 'cart-item--gift-card': item.itemType === 'GiftCard' }">
+    <span class="cart-item-name" data-bind="text: item.name"></span>
+    <span class="cart-item-qty" data-bind="text: 'x' + item.quantity"></span>
+    <span class="cart-item-price" data-bind="text: $parent.formatPrice(item)"></span>
+    <span class="cart-item-index" data-bind="text: $index() + 1"></span>
+    <remove-item params="item: item"></remove-item>
+  </li>
+</ul>
+<p class="cart-total">
+  <span data-bind="i18nText: 'lang_cart_total'"></span>:
+  <strong data-bind="text: formattedTotal"></strong>
+</p>

@@ -1,0 +1,50 @@
+{
+  "name": "jslearn-27-build-tooling",
+  "private": true,
+  "type": "module",
+  "description": "Topic 27: Webpack, Babel, Rollup, esbuild. Run `npm install` once, then `node index.js`.",
+  "browserslist": [
+    "> 0.5%",
+    "last 2 versions",
+    "not dead",
+    "not op_mini all"
+  ],
+  "workspaces": [
+    "deep/babel8"
+  ],
+  "scripts": {
+    "start": "node index.js",
+    "build": "webpack --mode production",
+    "build:dev": "webpack --mode development",
+    "build:lib": "rollup -c rollup.config.mjs",
+    "build:esbuild": "node esbuild.js",
+    "analyze": "webpack --mode production --env analyze",
+    "serve": "node serve.js"
+  },
+  "dependencies": {
+    "core-js": "^3.39.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "@babel/preset-react": "^7.26.0",
+    "@rspack/core": "^2.3.3",
+    "@swc/core": "^1.16.22",
+    "babel-loader": "^9.2.1",
+    "css-loader": "^7.1.2",
+    "esbuild": "^0.28.2",
+    "html-webpack-plugin": "^5.6.3",
+    "mini-css-extract-plugin": "^2.9.2",
+    "rollup": "^4.30.0",
+    "style-loader": "^4.0.0",
+    "swc-loader": "^0.2.7",
+    "vite": "^8.3.8",
+    "webpack": "^5.97.0",
+    "webpack-bundle-analyzer": "^4.10.2",
+    "webpack-cli": "^5.1.4",
+    "webpack4": "npm:webpack@^4.47.0",
+    "webpack446": "npm:webpack@^4.46.0"
+  }
+}

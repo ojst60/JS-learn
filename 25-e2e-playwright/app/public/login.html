@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login — Playwright Playground</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header><nav></nav></header>
+  <main>
+    <h1>Login</h1>
+    <form id="login-form" novalidate>
+      <p><label for="username">Username</label> <input id="username" name="username" autocomplete="username"></p>
+      <p><label for="password">Password</label> <input id="password" name="password" type="password" autocomplete="current-password"></p>
+      <p id="login-error" role="alert" hidden></p>
+      <button type="submit">Sign in</button>
+    </form>
+    <p>Try <code>ada</code> / <code>lovelace</code>.</p>
+  </main>
+  <script src="/nav.js"></script>
+  <script>
+    document.getElementById("login-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const error = document.getElementById("login-error");
+      const body = Object.fromEntries(new FormData(e.target));
+      const res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!res.ok) {
+        error.textContent = (await res.json()).error;
+        error.hidden = false;
+        return;
+      }
+      location.href = "/account.html";
+    });
+  </script>
+</body>
+</html>

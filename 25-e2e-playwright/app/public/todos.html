@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todos — Playwright Playground</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header><nav></nav></header>
+  <main>
+    <h1>Todos</h1>
+    <form id="add-form">
+      <label for="new-todo">New todo</label>
+      <input id="new-todo" name="text" autocomplete="off" required>
+      <button type="submit">Add</button>
+    </form>
+    <div role="group" aria-label="Filter">
+      <button data-filter="all" aria-pressed="true">All</button>
+      <button data-filter="active" aria-pressed="false">Active</button>
+      <button data-filter="done" aria-pressed="false">Done</button>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <ul id="list" aria-label="Todo list"></ul>
+    <p id="status" role="status"></p>
+  </main>
+  <script src="/nav.js"></script>
+  <script src="/todos.js"></script>
+</body>
+</html>

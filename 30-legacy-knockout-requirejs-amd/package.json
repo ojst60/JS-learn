@@ -1,0 +1,32 @@
+{
+  "name": "jslearn-30-legacy-knockout",
+  "private": true,
+  "type": "module",
+  "description": "Topic 30: reading and maintaining legacy front-ends: Knockout.js, RequireJS/AMD, loader plugins, the r.js optimizer, and the Knockout ↔ React bridge pattern. Run `npm install` once, then `node index.js`.",
+  "scripts": {
+    "start": "node index.js",
+    "check": "node check.js",
+    "amd": "node amd-demo.js"
+  },
+  "dependencies": {
+    "knockout": "^3.5.1",
+    "knockout-mapping": "^2.6.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "requirejs": "^2.3.7",
+    "requirejs-text": "^2.0.16"
+  },
+  "devDependencies": {
+    "@buxlabs/amd-to-es6": "^0.16.4",
+    "dompurify": "^3.5.0",
+    "jquery": "1.11.3",
+    "jquery351": "npm:jquery@3.5.1",
+    "jsdom": "^26.0.0",
+    "ko340": "npm:knockout@3.4.0",
+    "ko350beta": "npm:knockout@3.5.0-beta",
+    "ko351": "npm:knockout@3.5.1",
+    "preact": "^10.29.8",
+    "squirejs": "^0.2.1",
+    "webpack": "^5.113.0"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "jslearn-site",
+  "private": true,
+  "type": "module",
+  "description": "Interactive website for JsLearn topics 01-02: the full notes plus ICAP-ordered activities (H5P quizzes, runnable examples, predict-then-run, code challenges, discussion prompts).",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node serve.mjs",
+    "verify": "node verify.mjs"
+  },
+  "dependencies": {
+    "h5p-standalone": "3.8.2",
+    "highlight.js": "11.11.1",
+    "marked": "15.0.12"
+  },
+  "devDependencies": {
+    "@codemirror/lang-javascript": "6.2.5",
+    "codemirror": "6.0.2",
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs before every commit. Husky (v9) sets git's core.hooksPath to this folder; `npx husky init` creates it.
+# Keep hooks fast: lint-staged touches only staged files. Full test suites belong in CI.
+npx lint-staged

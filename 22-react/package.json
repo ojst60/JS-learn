@@ -1,0 +1,28 @@
+{
+  "name": "jslearn-22-react",
+  "private": true,
+  "type": "module",
+  "description": "Topic 22: React. Run `npm install` once, then `node index.js` (build + checks) and `npm run serve` (browser demo).",
+  "scripts": {
+    "start": "node index.js",
+    "build": "node build.js",
+    "build:prod": "node build.js --prod",
+    "serve": "node serve.js",
+    "check:ssr": "node ssr-check.js",
+    "check:dom": "node behaviour-check.js",
+    "check:types": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "prop-types": "^15.8.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "esbuild": "^0.25.0",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.8.0"
+  }
+}

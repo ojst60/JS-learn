@@ -1,0 +1,24 @@
+node_modules/
+dist/
+coverage/
+.env
+*.log
+.DS_Store
+test-results/
+playwright-report/
+.turbo/
+*.tgz
+
+# topic 24 lab output
+.out/
+# topic 25 lab: saved login state
+.auth/
+# topic 27 lab scratch folders (normally deleted by the labs)
+.work/
+
+# interactive site: build output and downloaded H5P packages (rebuilt by node site/build.mjs)
+site/public/
+site/.cache/
+
+# local notes, not published
+COVERAGE-REPORT.md

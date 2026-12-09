@@ -1,0 +1,12 @@
+exports[`runner features > snapshot of a rendered receipt 1`] = `
+{
+  "items": [
+    {
+      "sku": "123456",
+      "qty": 2
+    }
+  ],
+  "totalCents": 1998,
+  "currency": "USD"
+}
+`;

@@ -1,0 +1,10 @@
+# Everything the build context does NOT need: smaller uploads, no secrets or local junk in layers.
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+.git
+.env
+.env.*
+fixtures
+*.md

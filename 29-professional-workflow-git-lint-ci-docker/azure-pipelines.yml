@@ -1,0 +1,89 @@
+# §8 Azure Pipelines: the same CI expressed in Azure DevOps YAML (teams often keep these under pipelines/).
+name: $(Date:yyyyMMdd)$(Rev:.r) # build number format
+
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: Common Secrets - Web & Apps # a variable group from Library: secrets never live in YAML
+  - name: NODE_VERSION
+    value: "24.x"
+  - name: npm_config_cache
+    value: $(Pipeline.Workspace)/.npm
+
+stages:
+  - stage: Verify
+    displayName: Lint, test, build
+    jobs:
+      - job: Check
+        steps:
+          - checkout: self
+            fetchDepth: 0 # full history so tools that diff against main work
+          - task: NodeTool@0
+            displayName: Use Node $(NODE_VERSION)
+            inputs:
+              versionSpec: $(NODE_VERSION)
+          - task: Cache@2
+            displayName: Cache npm
+            inputs:
+              key: 'npm | "$(Agent.OS)" | package-lock.json'
+              restoreKeys: |
+                npm | "$(Agent.OS)"
+              path: $(npm_config_cache)
+          - script: npm ci
+            displayName: Install
+          - script: npm run lint && npm run format:check && npm run typecheck
+            displayName: Lint
+          - script: npm test -- --output-logs=new-only
+            displayName: Test
+          - script: npm run build
+            displayName: Build
+          - task: PublishPipelineArtifact@1
+            displayName: Publish web dist
+            inputs:
+              targetPath: apps/web/dist
+              artifact: web-dist
+
+  - stage: Image
+    displayName: Build and push image
+    dependsOn: Verify
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: Docker
+        steps:
+          - task: Docker@2
+            displayName: Login to registry
+            inputs:
+              containerRegistry: my-acr-service-connection
+              command: login
+          - task: Docker@2
+            displayName: Build and push
+            inputs:
+              containerRegistry: my-acr-service-connection
+              repository: web
+              command: buildAndPush
+              Dockerfile: Dockerfile
+              tags: |
+                $(Build.BuildNumber)
+                latest
+
+  - stage: Deploy
+    displayName: Deploy to production
+    dependsOn: Image
+    condition: succeeded()
+    jobs:
+      - deployment: Production
+        environment: production # approvals and checks are configured on the environment, not here
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: echo "deploy web:$(Build.BuildNumber)"
+                  displayName: Deploy

@@ -1,0 +1,28 @@
+{
+  "name": "jslearn-26-node-servers",
+  "private": true,
+  "type": "module",
+  "description": "Topic 26: Node servers with Express, middleware, auth, caching, EJS and React SSR. Run `npm install` once, then `node index.js`.",
+  "scripts": {
+    "start": "node index.js",
+    "build": "node build.js",
+    "serve": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "dependencies": {
+    "compression": "^1.7.5",
+    "cookie-parser": "^1.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "lru-cache": "^10.4.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "express5": "npm:express@^5.3.0"
+  }
+}

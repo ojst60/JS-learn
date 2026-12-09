@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Playwright Playground</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header><nav></nav></header>
+  <main>
+    <h1>Playwright Playground</h1>
+    <p>A small app to practise end-to-end tests against. Pages: todos (CRUD against an API), login (cookie session), account (protected), about.</p>
+    <p data-testid="viewport"></p>
+  </main>
+  <script src="/nav.js"></script>
+  <script>
+    document.querySelector("[data-testid=viewport]").textContent = `Viewport ${window.innerWidth}×${window.innerHeight}`;
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About — Playwright Playground</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header><nav></nav></header>
+  <main>
+    <h1>About</h1>
+    <p>Built for topic 25 of JsLearn. The <a href="/api/slow">slow endpoint</a> takes 1.5 seconds.</p>
+    <button id="load-slow">Load slow data</button>
+    <p id="slow-result" role="status"></p>
+  </main>
+  <script src="/nav.js"></script>
+  <script>
+    document.getElementById("load-slow").addEventListener("click", async () => {
+      const out = document.getElementById("slow-result");
+      out.textContent = "Loading…";
+      const res = await fetch("/api/slow");
+      out.textContent = (await res.json()).message;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+:root { font-family: system-ui, sans-serif; color: #1a1a1a; background: #fff; }
+body { margin: 0; max-width: 720px; margin-inline: auto; padding: 16px; }
+nav a { margin-right: 12px; color: #0b57d0; }
+nav a[aria-current="page"] { font-weight: 700; text-decoration: none; }
+button { cursor: pointer; padding: 6px 12px; border-radius: 6px; border: 1px solid #767676; background: #f2f2f2; color: #1a1a1a; }
+button[aria-pressed="true"] { background: #0b57d0; color: #fff; border-color: #0b57d0; }
+input { padding: 6px 8px; border: 1px solid #767676; border-radius: 6px; }
+li { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
+li.done label { text-decoration: line-through; color: #555; }
+[role="alert"] { color: #b3261e; }
+.visually-hidden { position: absolute; left: -9999px; }

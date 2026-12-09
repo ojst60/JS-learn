@@ -1,0 +1,10 @@
+<button
+  type="button"
+  class="cart-item-remove"
+  data-bind="
+    click: removeItem,
+    css: { 'cart-item-remove--busy': removing },
+    attr: { 'data-id': item.id, 'aria-label': label },
+    i18nText: label
+  "
+></button>

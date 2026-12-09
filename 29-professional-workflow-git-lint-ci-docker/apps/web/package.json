@@ -1,0 +1,14 @@
+{
+  "name": "@demo/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test \"src/*.test.js\"",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@demo/format": "1.0.0"
+  }
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>18. DOM — exercises</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 16px; max-width: 900px; margin-inline: auto; background: #fff; color: #222; }
+    body.dark { background: #1b1b1f; color: #eee; }
+    section { border: 1px solid #ccc4; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+    section h2 { margin: 0 0 8px; font-size: 1.05rem; }
+    button { cursor: pointer; padding: 6px 12px; border-radius: 6px; border: 1px solid #8884; }
+    .card { display: inline-block; border: 1px solid #8886; border-radius: 6px; padding: 8px 12px; margin: 4px; }
+    .card.selected { outline: 2px solid #0a7; }
+    .ok { color: #0a7; font-weight: 600; }
+    .box { padding: 16px; border: 2px solid #8886; margin: 8px 0; }
+    mark { background: #fd0; }
+    #box { width: 40px; height: 40px; background: #0a7; border-radius: 6px; }
+    pre { background: #8881; padding: 8px; border-radius: 6px; overflow: auto; }
+    .tabs [role="tab"][aria-selected="true"] { font-weight: 700; text-decoration: underline; }
+    .modal-overlay { position: fixed; inset: 0; background: #0008; display: grid; place-items: center; }
+    .modal { background: #fff; color: #222; padding: 16px; border-radius: 8px; min-width: 280px; }
+    [hidden] { display: none !important; }
+  </style>
+  <script defer src="exercises.js"></script>
+</head>
+<body>
+  <h1>DOM exercises</h1>
+  <p>Write your code in <code>exercises.js</code>. Reload to see changes. Use the console.</p>
+
+  <section>
+    <h2>Beginner (1–7)</h2>
+    <div class="card" data-price="12.5">Book</div>
+    <div class="card" data-price="799">Phone</div>
+    <div class="card" data-price="3">Pen</div>
+    <p>Status: <span id="status">…</span> · Total: <span id="total">?</span></p>
+    <ul id="list"></ul>
+    <button id="counter-btn">Count: <span id="counter">0</span></button>
+    <button id="once-btn">Once</button>
+    <button id="theme-btn">Dark</button>
+    <p><input id="name-input" placeholder="name"> <span id="greeting"></span></p>
+  </section>
+
+  <section>
+    <h2>Intermediate (8–15)</h2>
+    <button id="append-btn">Append item</button>
+    <input id="search" placeholder="search items">
+    <form id="signup" novalidate>
+      <input name="email" type="email" placeholder="email" required>
+      <input name="password" type="password" placeholder="password" minlength="6" required>
+      <input name="confirm" type="password" placeholder="confirm" required>
+      <button type="submit">Submit</button>
+    </form>
+    <pre id="form-out"></pre>
+    <div id="outer" class="box">outer<div id="middle" class="box">middle<div id="inner" class="box">inner</div></div></div>
+    <button id="fetch-btn">Fetch users</button>
+    <div id="users"></div>
+  </section>
+
+  <section>
+    <h2>Advanced (16–23)</h2>
+    <div class="tabs" id="tabs">
+      <div role="tablist">
+        <button role="tab" data-tab="a" aria-selected="true">Tab A</button>
+        <button role="tab" data-tab="b" aria-selected="false">Tab B</button>
+        <button role="tab" data-tab="c" aria-selected="false">Tab C</button>
+      </div>
+      <div data-panel="a">Panel A</div>
+      <div data-panel="b" hidden>Panel B</div>
+      <div data-panel="c" hidden>Panel C</div>
+    </div>
+    <button id="open-modal">Open modal</button>
+    <div id="modal" class="modal-overlay" hidden>
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3>Modal</h3>
+        <input placeholder="first field"> <input placeholder="second field">
+        <button id="close-modal">Close</button>
+      </div>
+    </div>
+    <div id="box"></div>
+    <button id="anim-pause">Pause</button> <input id="speed" type="range" min="1" max="10" value="3">
+    <textarea id="editor" rows="4" cols="40"></textarea>
+    <button id="undo">Undo</button> <button id="redo">Redo</button>
+    <div id="app"></div>
+    <input id="xss-input" placeholder="try: <img src=x onerror=alert(1)>">
+    <div>textContent: <span id="xss-text"></span></div>
+    <div>innerHTML: <span id="xss-html"></span></div>
+    <div>escaped: <span id="xss-escaped"></span></div>
+    <div id="sentinel"></div>
+  </section>
+</body>
+</html>
