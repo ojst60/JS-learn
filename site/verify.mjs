@@ -12,6 +12,13 @@
 //   7. learning-loop flows: H5P answers are saved for every activity (not only the first), H5P review items grade,
 //      challenge statistics survive a reload, memory predictions stay visible, a failed tutor turn is taken back,
 //      routing is announced without a page-wide live region, the dev server survives a malformed URL
+//   8. the audio reader: every reading in reader-corpus.mjs, a script for every page (no blank or broken utterances,
+//      every code block read), and in the page (with a stand-in speech voice): play, pause, resume, next, paragraph
+//      jumps, Esc, sentence and word highlights, section and code Listen buttons, reading a selection (whole words,
+//      nothing outside it), the menu, the fallback when the natural voice cannot load, stopping on navigation.
+//      TTS_E2E=1 also runs the real natural voice (Kokoro) in Google Chrome: download, GPU or CPU, audio, highlights.
+//   9. axe: no WCAG 2 A/AA violations on any page, light and dark, with the audio reader and its settings open
+// ONLY=topics,flows,runner,reader,axe runs just those parts (the topic pages take most of the time).
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -19,11 +26,14 @@ import { join } from "node:path";
 import { start } from "./serve.mjs";
 import TOPICS from "./topics.mjs";
 import CORPUS from "./runner-corpus.mjs";
+import READINGS from "./reader-corpus.mjs";
 
 const SITE = new URL(".", import.meta.url).pathname;
 const ROOT = join(SITE, "..");
 const { chromium } = createRequire(join(ROOT, "25-e2e-playwright/package.json"))("@playwright/test");
 const refs = process.env.REFERENCES ? (await import(process.env.REFERENCES)).default : null;
+const only = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null;
+const part = (name) => !only || only.has(name);
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`  ✗ ${msg}`); };
 const ok = (msg) => console.log(`  ✓ ${msg}`);
@@ -32,7 +42,7 @@ const server = await start(0);
 const base = `http://localhost:${server.address().port}`;
 const browser = await chromium.launch();
 try {
-  for (const topic of TOPICS) {
+  for (const topic of part("topics") ? TOPICS : []) {
     console.log(`\n=== topic ${topic.slug}`);
     const activities = (await import(join(SITE, "activities", `${topic.slug}.mjs`))).default;
     const all = Object.entries(activities).flatMap(([section, list]) => list.map((a) => ({ ...a, section })));
@@ -196,8 +206,8 @@ console.log(JSON.stringify({ vars: __vars, heap: __heap }));`;
     await page.close();
   }
   // ---------------------------------------------------------------- learning-loop flows
+  if (part("flows")) {
   console.log("\n=== learning loop, editor, dashboard, tutor wiring, accessibility");
-  {
     const ctx = await browser.newContext();
     // A stand-in for the artifact runtime's sample capability, to test the tutor wiring (not Claude itself).
     await ctx.addInitScript(() => {
@@ -361,7 +371,7 @@ console.log(JSON.stringify({ vars: __vars, heap: __heap }));`;
     const after = await fetch(`${base}/index.html`).then((r) => r.status, (e) => e.message);
     bad === 400 && after === 200 ? ok("the dev server answers a malformed URL with 400 and stays up") : fail(`dev server: malformed URL → ${bad}, then → ${after}`);
   }
-  {
+  if (part("runner")) {
     // the runner prints what Node prints: each stream compared separately (a pipe does not interleave them); for an
     // uncaught error, the same output first and the same error (Node adds its stack trace)
     console.log("\n=== runner fidelity (runner-corpus.mjs)");
@@ -385,13 +395,237 @@ console.log(JSON.stringify({ vars: __vars, heap: __heap }));`;
     ok(`${same}/${CORPUS.length} corpus snippets print exactly what Node prints`);
     await page.close();
   }
-  {
+  if (part("reader")) {
+    console.log("\n=== audio reader");
+    await import("./assets/speech-text.js");
+    const T = globalThis.JsSpeechText;
+    let same = 0;
+    for (const r of READINGS) {
+      let got;
+      if (r.code) { const st = T.newState(); got = r.code.map((l) => T.join(T.codeLine(l, st, r.mode ?? "natural")).text); }
+      else if (r.shell) got = T.join(T.shellLine(r.shell)).text;
+      else got = T.join(T.prose(r.prose, r.inline ?? [])).text;
+      if (JSON.stringify(got) === JSON.stringify(r.say)) same++;
+      else fail(`reading of ${JSON.stringify(r.code ?? r.shell ?? r.prose)}\n      got:      ${JSON.stringify(got)}\n      expected: ${JSON.stringify(r.say)}`);
+    }
+    ok(`${same}/${READINGS.length} readings in reader-corpus.mjs say exactly what they should`);
+
+    // A stand-in for speechSynthesis: speaks instantly, word by word, and records what it was asked to say.
+    const fakeVoice = () => {
+      window.__spoken = [];
+      window.__words = 0;
+      class U { constructor(text) { this.text = text; } }
+      let cur = null; let timers = []; let paused = false;
+      const fake = {
+        speaking: false,
+        getVoices: () => [{ name: "Test Voice", lang: "en-US", voiceURI: "test", localService: true }],
+        addEventListener() {},
+        speak(u) {
+          cur = u; this.speaking = true; window.__spoken.push(u.text);
+          const words = [...u.text.matchAll(/\S+/g)];
+          const step = (k) => {
+            if (cur !== u) return;
+            if (paused) { timers.push(setTimeout(() => step(k), 10)); return; }
+            if (k < words.length) { window.__words++; u.onboundary?.({ name: "word", charIndex: words[k].index }); timers.push(setTimeout(() => step(k + 1), 4)); }
+            else { this.speaking = false; cur = null; u.onend?.({}); }
+          };
+          timers.push(setTimeout(() => step(0), 2));
+        },
+        cancel() { const u = cur; cur = null; this.speaking = false; timers.forEach(clearTimeout); timers = []; u?.onerror?.({ error: "interrupted" }); },
+        pause() { paused = true; }, resume() { paused = false; },
+      };
+      Object.defineProperty(window, "speechSynthesis", { value: fake, configurable: true });
+      window.SpeechSynthesisUtterance = U;
+    };
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.addInitScript(fakeVoice);
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("jslearn:tts", JSON.stringify({ engine: "device" })); } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const spoken = () => page.evaluate(() => window.__spoken);
+    const reset = () => page.evaluate(() => { window.__spoken = []; window.__words = 0; });
+    const player = () => page.evaluate(() => ({ state: JsReader.Player.state, i: JsReader.Player.i, n: JsReader.Player.segs.length }));
+    for (const topic of TOPICS) {
+      await page.goto(`${base}/index.html#t${topic.slug}`);
+      await page.locator("#view .view .tts-listen").first().waitFor();
+      const info = await page.evaluate(() => {
+        const script = JsReader.script();
+        const examples = [...document.querySelectorAll("#view main .example pre, #view main .terminal pre")].filter((p) => !p.closest(".activities, details.warmup")).length;
+        return { n: script.length, bad: script.filter((s) => !s.text.trim() || /\bNaN\b|\s[,.;:]|[,.;:]{2}|\[\.\.\.|\bU\+/.test(s.text)).slice(0, 5), code: script.filter((s) => s.kind === "intro" && /^(Code|In the terminal)/.test(s.text)).length, examples };
+      });
+      if (info.bad.length) fail(`topic ${topic.slug}: utterances that would sound broken: ${JSON.stringify(info.bad)}`);
+      else if (info.code !== info.examples) fail(`topic ${topic.slug}: ${info.examples} code blocks, but the reader introduces ${info.code}`);
+      else ok(`topic ${topic.slug}: the reader's script has ${info.n} utterances, none blank or broken, and reads all ${info.examples} code blocks`);
+    }
+    await page.goto(`${base}/index.html#t02`);
+    await page.locator("#view .tts-listen").first().waitFor();
+    await page.click(".tts-toggle");
+    await page.click(".tts-play");
+    await page.waitForFunction(() => window.__words > 8);
+    const hl = await page.evaluate(() => CSS.highlights.has("tts-sentence"));
+    await page.click(".tts-play");
+    const paused = await player();
+    await page.waitForTimeout(150);
+    const words = await page.evaluate(() => window.__words);
+    await page.waitForTimeout(150);
+    const still = words === (await page.evaluate(() => window.__words));
+    await page.click(".tts-play");
+    await page.waitForFunction((w) => window.__words > w, words);
+    (hl && paused.state === "paused" && still ? ok : fail)(`play highlights the sentence and each word; pause holds (${paused.state}, no words while paused: ${still}); resume continues`);
+    const before = (await player()).i;
+    await page.click(".tts-next");
+    const afterNext = (await player()).i;
+    await page.keyboard.press("Alt+Shift+ArrowDown");
+    const blocks = await page.evaluate((b) => JsReader.Player.segs[JsReader.Player.i].block !== JsReader.Player.segs[b].block, afterNext);
+    await page.keyboard.press("Escape");
+    const stopped = await page.evaluate(() => JsReader.Player.state === "stopped" && !CSS.highlights.has("tts-sentence"));
+    (afterNext > before && blocks && stopped ? ok : fail)(`next sentence, next paragraph (Alt+Shift+↓) and Esc (stops, clears the highlight) work`);
+    await reset();
+    await page.locator("#sec-4 .tts-listen").click();
+    await page.waitForFunction(() => window.__spoken.length > 1);
+    const sec = await page.evaluate(() => ({ first: window.__spoken[0], inside: JsReader.Player.segs.every((s) => document.getElementById("sec-4").contains(s.el)) }));
+    (sec.first.startsWith("Section 4.") && sec.inside ? ok : fail)(`a section's Listen button reads that section only, starting "${sec.first.slice(0, 40)}…"`);
+    await page.keyboard.press("Escape");
+    await reset();
+    await page.locator("#sec-4 .example .tts-code").first().click();
+    await page.waitForFunction(() => window.__spoken.length > 2);
+    const kinds = await page.evaluate(() => [...new Set(JsReader.Player.segs.map((s) => s.kind))].join(","));
+    const codeSaid = await spoken();
+    (kinds === "intro,code" && /^Code, \d+ lines\.$/.test(codeSaid[0]) ? ok : fail)(`a code block's Listen button reads only the code (${JSON.stringify(codeSaid.slice(0, 2))})`);
+    await page.keyboard.press("Escape");
+    // Select from the middle of one word to the middle of another: the reader reads whole words, and nothing else.
+    await reset();
+    const target = page.locator("#sec-2 > p").first();
+    const want = await target.evaluate((el) => {
+      const t = [...el.childNodes].find((n) => n.nodeType === 3 && n.data.trim().split(/\s+/).length > 6);
+      const r = document.createRange();
+      r.setStart(t, t.data.indexOf(" ") + 3);
+      const words = t.data.split(" ");
+      r.setEnd(t, words.slice(0, 5).join(" ").length - 2);
+      getSelection().removeAllRanges();
+      getSelection().addRange(r);
+      return words.slice(1, 5).join(" ");
+    });
+    const box = await target.boundingBox();
+    await page.mouse.move(box.x + 4, box.y + 4);
+    await page.mouse.up();
+    await page.locator(".tts-float").waitFor();
+    await page.click(".tts-float");
+    await page.waitForFunction(() => window.__spoken.length > 0 && JsReader.Player.state === "stopped");
+    const sel = await spoken();
+    (sel.length === 1 && sel[0].replace(/[.,]/g, "") === want.replace(/[.,]/g, "") ? ok : fail)(`reading a selection says the selected words, completed to whole words, and nothing else (${JSON.stringify(sel)} for ${JSON.stringify(want)})`);
+    await reset();
+    await page.selectOption(".tts-scope", "menu");
+    await page.waitForFunction(() => window.__spoken.length > 4);
+    await page.keyboard.press("Escape");
+    const menu = await spoken();
+    (menu[0] === "Site menu." && menu.some((m) => /Getting Started/.test(m)) ? ok : fail)(`the menu is read link by link (${JSON.stringify(menu.slice(0, 4))})`);
+    await page.click(".tts-play");
+    await page.click('header.site nav a[data-view="t03"]');
+    await page.locator('#view .view[data-topic="03"] .tts-listen').first().waitFor();
+    const nav = await player();
+    (nav.state === "stopped" && nav.n === 0 ? ok : fail)(`navigating to another page stops the reading (${nav.state})`);
+    (errors.length ? fail : ok)(`no page errors while reading${errors.length ? `: ${errors.join("; ")}` : ""}`);
+    await ctx.close();
+
+    // Phones: no page scrolls sideways (with the reader open), the header is one row, its links are tall enough to
+    // tap, and a long-press selection (no mouseup on touch screens) still offers "Read selection".
+    for (const width of [320, 375]) {
+      const phone = await browser.newContext({ viewport: { width, height: 740 }, isMobile: true, hasTouch: true });
+      await phone.addInitScript(fakeVoice);
+      const pp = await phone.newPage();
+      const wide = [];
+      for (const v of ["home", ...TOPICS.map((t) => `t${t.slug}`), "review"]) {
+        await pp.goto(`${base}/index.html#${v}`);
+        await pp.locator("#view .view").waitFor();
+        if (await pp.locator("#tts-bar").isHidden()) await pp.click(".tts-toggle");
+        const m = await pp.evaluate(() => ({ over: document.documentElement.scrollWidth - document.documentElement.clientWidth, navHidden: (() => { const n = document.querySelector("header.site nav"); return n.scrollWidth - n.clientWidth; })(), header: document.querySelector("header.site").getBoundingClientRect().height, link: Math.min(...[...document.querySelectorAll("header.site nav a")].map((a) => a.getBoundingClientRect().height)) }));
+        if (m.over > 0 || m.navHidden > 0 || m.header > 60 || m.link < 32) wide.push(`${v}: ${JSON.stringify(m)}`);
+      }
+      const p0 = pp.locator("#view main p").first();
+      await p0.evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); getSelection().removeAllRanges(); getSelection().addRange(r); });
+      const float = await pp.locator(".tts-float").waitFor({ timeout: 3000 }).then(() => true, () => false);
+      (wide.length || !float ? fail : ok)(`at ${width} px: no page scrolls sideways, one-row header with every link visible, links at least 32 px tall, and selecting text offers "Read selection"${wide.length ? `: ${wide.join("; ")}` : ""}${float ? "" : " (no Read selection button)"}`);
+      await phone.close();
+    }
+
+    // A slow natural voice (the CPU path): a sentence not ready in 1.5 s is read by the device voice; no dead air.
+    {
+      const slow = await browser.newContext();
+      await slow.addInitScript(fakeVoice);
+      const ps = await slow.newPage();
+      await ps.goto(`${base}/index.html#t01`);
+      await ps.locator("#view .tts-listen").first().waitFor();
+      await ps.evaluate(() => {
+        const K = JsReader.Kokoro;
+        K.state = "ready";
+        K.load = () => {};
+        K.clip = () => new Promise(() => {});   // never ready
+        K.keepOnly = () => {};
+        JsReader.settings.engine = "natural";
+      });
+      await ps.click(".tts-toggle");
+      await ps.locator("#sec-1 .tts-listen").click();
+      const t0 = Date.now();
+      await ps.waitForFunction(() => window.__spoken.length >= 2, null, { timeout: 15000 }).catch(() => {});
+      const r = await ps.evaluate(() => ({ n: window.__spoken.length, engine: JsReader.Player.engineNow }));
+      (r.n >= 2 && r.engine === "device" ? ok : fail)(`a natural-voice sentence that is not ready in 1.5 s is read by the device voice instead (${r.n} sentences in ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+      await slow.close();
+    }
+
+    // The natural voice cannot load (offline, blocked): the device voice reads, and the settings say why.
+    const off = await browser.newContext();
+    await off.addInitScript(fakeVoice);
+    await off.route(/huggingface\.co|hf\.co|jsdelivr\.net/, (r) => r.abort());
+    const p2 = await off.newPage();
+    await p2.goto(`${base}/index.html#t01`);
+    await p2.locator("#view .tts-listen").first().waitFor();
+    await p2.click(".tts-toggle");
+    await p2.click(".tts-play");
+    await p2.waitForFunction(() => JsReader.Kokoro.state === "failed", null, { timeout: 60000 }).catch(() => {});
+    await p2.waitForFunction(() => window.__spoken.length > 3);
+    await p2.click(".tts-gear");
+    const fb = await p2.evaluate(() => ({ k: JsReader.Kokoro.state, said: window.__spoken.length, model: document.querySelector(".tts-model").textContent }));
+    (fb.k === "failed" && fb.said > 3 && /not available here/.test(fb.model) ? ok : fail)(`when the natural voice cannot load, the device voice keeps reading and the settings explain it (${fb.k}, ${fb.said} utterances)`);
+    await off.close();
+
+    if (process.env.TTS_E2E) {
+      // The real thing: Kokoro in Google Chrome (WebGPU where available). Downloads the model (about 90-165 MB).
+      const chrome = await chromium.launch({ channel: "chrome", args: ["--autoplay-policy=no-user-gesture-required"] });
+      const p3 = await chrome.newPage();
+      await p3.addInitScript(() => localStorage.setItem("jslearn:tts", JSON.stringify({ engine: "natural", fillIn: false })));
+      await p3.goto(`${base}/index.html#t02-s4`);
+      await p3.locator("#sec-4 .tts-listen").waitFor();
+      await p3.locator("#sec-4 .tts-listen").click();
+      const t0 = Date.now();
+      const words = new Set();
+      let played = 0;
+      while (Date.now() - t0 < 180000 && played < 3) {
+        const st = await p3.evaluate(() => {
+          let w = null;
+          for (const r of CSS.highlights.get("tts-word") ?? []) w = r.startContainer.data?.slice(r.startOffset, r.endOffset);
+          return { engine: JsReader.Player.engineNow, i: JsReader.Player.i, w };
+        });
+        if (st.w) words.add(st.w);
+        if (st.engine === "kokoro") played = Math.max(played, st.i + 1);
+        await p3.waitForTimeout(200);
+      }
+      const k = await p3.evaluate(() => ({ state: JsReader.Kokoro.state, device: JsReader.Kokoro.device, dtype: JsReader.Kokoro.dtype }));
+      (k.state === "ready" && played >= 3 && words.size >= 5 ? ok : fail)(`natural voice: Kokoro ${k.state} on ${k.device} (${k.dtype}), ${played} utterances played in ${Math.round((Date.now() - t0) / 1000)} s, ${words.size} words highlighted`);
+      await chrome.close();
+    }
+  }
+  if (part("axe")) {
     const { default: AxeBuilder } = await import(createRequire(join(ROOT, "25-e2e-playwright/package.json")).resolve("@axe-core/playwright"));
     for (const [p, colorScheme] of ["index.html#home", ...TOPICS.map((t) => `index.html#t${t.slug}`), "index.html#review"].flatMap((x) => [[x, "light"], [x, "dark"]])) {
       const axeCtx = await browser.newContext({ colorScheme });
       const page = await axeCtx.newPage();
       await page.goto(`${base}/${p}`);
       await page.locator("#view .view").waitFor();
+      // The audio reader's bar and settings panel are checked open (the Listen buttons are on every topic page).
+      await page.click(".tts-toggle");
+      await page.click(".tts-gear");
       const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).exclude("iframe").analyze();
       if (r.violations.length) fail(`axe ${p} (${colorScheme}): ${r.violations.map((v) => `${v.id} (${v.nodes.length})`).join(", ")}`);
       else ok(`axe ${p} (${colorScheme}): no WCAG 2 A/AA violations`);

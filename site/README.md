@@ -15,6 +15,35 @@ A website version of topics 01 to 04. Each topic's full `README.md` is included,
 - **Review page:** you answer the queued items again from memory. With the tutor available, Claude can write a fresh variant of a snippet; the runner executes it, so the expected output never depends on Claude.
 - **Home dashboard:** shows progress per section and ICAP mode, first-try accuracy and weak spots.
 
+## Audio reader
+
+Press **Listen** (top right) to have the page read aloud. As each sentence is read, it is highlighted on the page, and each word is highlighted as it is spoken.
+
+- **What it reads:**
+  - The page from where you are, one section, the whole page, or the menu.
+  - A section on its own: the **Listen** button under its heading.
+  - A code block on its own: the **Listen** button in its bar.
+  - Any text you select: **Read selection** appears next to it.
+  - Alt-click (Option-click) a paragraph to start reading there.
+- **How it reads code:** like a developer reading aloud: `const total = price * quantity;` is "const total equals price times quantity", and `if (x > 3) { … }` is "if x greater than 3, then … end if". Trailing result comments are read as results: `typeof 42; // "number"` is "type of 42, gives string number". Settings offer two other choices: "every symbol" (open paren, semicolon …) or skipping code. Terminal commands, REPL lines, regular expressions, template literals, tables and program output each have their own reading.
+- **Voices:**
+  - **Natural voice:** [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open-source neural voice (Apache-2.0), run in the browser by kokoro-js. It uses the GPU through WebGPU, about 5x faster than real time on an Apple-silicon Mac in Chrome. Otherwise it runs on the CPU, about real time or slower, so it may pause between sentences. It downloads once (163 MB on the GPU, 92 MB on the CPU), and the browser stores it for later visits. Nothing you read leaves the browser.
+  - **Device voice:** your system's built-in voices; they are instant. They also read while the natural voice downloads, and the reader switches to the natural voice at the next sentence. They also read any sentence the natural voice has not prepared within 1.5 seconds, as can happen on the CPU, so there is never dead air.
+- **On phones:** the reader starts with the device voice, because the natural voice is a large download for mobile data and memory; you can switch in settings. Text selected with a long press gets the same **Read selection** button. The player fits one compact bar.
+- **Settings** (the gear): voice, a second voice for code, speed (0.75–2×), code style, scrolling to follow the reading, announcements ("Section 4", "Code, 6 lines", "It prints:"), and whether to read activities too.
+- **Keys:**
+
+  | Keys | Action |
+  |---|---|
+  | Alt+Shift+P | Play or pause |
+  | Alt+Shift+S | Read the selection |
+  | Alt+Shift+← / → | Previous or next sentence |
+  | Alt+Shift+↑ / ↓ | Previous or next paragraph |
+  | Alt+Shift+L | Open or close the reader |
+  | Esc | Stop |
+
+  With the natural voice, media keys and headphone buttons also work.
+
 ## Two ways to run it
 
 ```
@@ -39,6 +68,9 @@ The same page is also published as a private Claude artifact, from `public/artif
   - `tutor.js`: Claude via `claude.use("sample")`. Replies are escaped before rendering.
   - `memory.js`: the diagrams.
   - `app.js`: routing and components.
+  - `speech-text.js`: what the audio reader says. It turns prose, JavaScript, shell commands and output into spoken words, and keeps each word tied to the characters it came from, for highlighting. It is pure functions, so `verify.mjs` checks it in Node.
+  - `reader.js`: the audio reader. It finds the text on the page, builds the list of utterances, plays them with either voice, and highlights with the CSS Custom Highlight API, so it makes no DOM changes. It also provides the player bar, the Listen buttons, selection reading and keyboard shortcuts.
+  - `tts-worker.js`: runs Kokoro in a Web Worker (WebGPU, falling back to the CPU). `lib/vendor.mjs` downloads the pinned kokoro-js browser build and checks its npm integrity hash. Installing the package itself would add about 400 MB of Node-only dependencies.
 - `verify.mjs`: checks the build in Chromium, from topic 25's Playwright:
   - Predict snippets and error messages match both Node and the runner.
   - Every memory-diagram step matches a real run.
@@ -49,6 +81,14 @@ The same page is also published as a private Claude artifact, from `public/artif
   - H5P answers are saved for every activity on a page, and H5P review items are graded.
   - Challenge statistics survive a reload, memory-diagram predictions stay visible, and a failed tutor turn is taken back.
   - Route changes are announced without a page-wide live region, and the dev server survives a malformed URL.
-  - axe reports no WCAG 2 A/AA violations in light or dark mode, on every topic page.
+  - The audio reader:
+    - Every reading in `reader-corpus.mjs` matches.
+    - Every page's script has no blank or garbled utterances, and every code block is read.
+    - Play, pause, next, paragraph jumps, Esc, the highlights, the Listen buttons, selection reading (completed to whole words), the menu, and stopping on navigation all work. These are tested with a stand-in voice.
+    - When the natural voice cannot load, the device voice takes over.
+    - With `TTS_E2E=1`, the real Kokoro voice also runs in Google Chrome.
+  - At phone widths (320 and 375 px), no page scrolls sideways, the header is one row with tap-sized links, and selection reading works.
+  - axe reports no WCAG 2 A/AA violations in light or dark mode, on every topic page, with the reader and its settings open.
+  - `ONLY=topics,flows,runner,reader,axe` runs only those parts.
 
-The H5P content types come from h5p.org and are MIT-licensed. CodeMirror 6 is also MIT. The ICAP source is Chi, M. T. H., & Wylie, R. (2014), *Educational Psychologist*, 49(4), 219–243.
+The H5P content types come from h5p.org and are MIT-licensed. CodeMirror 6 is also MIT. The Kokoro model and kokoro-js are Apache-2.0. The ICAP source is Chi, M. T. H., & Wylie, R. (2014), *Educational Psychologist*, 49(4), 219–243.

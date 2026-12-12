@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { build as esbuild } from "esbuild";
 import { TYPES as H5P_TYPES, ensureHubPackages, installLibraries, writeContent, writeTypeManifest, html as inlineHtml } from "./lib/h5p.mjs";
 import { esc, renderMarkdown, splitReadme } from "./lib/render.mjs";
+import { vendorFile } from "./lib/vendor.mjs";
 import TOPIC_LIST from "./topics.mjs";
 
 const SITE = new URL(".", import.meta.url).pathname;
@@ -23,12 +24,16 @@ const MODES = {
 };
 const KIND_LABEL = { h5p: "", predict: "predict, then run", challenge: "write code", terminal: "terminal", exercise: "exercise", discuss: "dialogue with Claude", memory: "step through memory", explainerror: "explain the error" };
 const H5P_LABEL = { MultiChoice: "quick check", TrueFalse: "true or false", Blanks: "fill the gaps", DragText: "drag the words", MarkTheWords: "mark the words", Dialogcards: "flashcards", Essay: "explain in writing", SortParagraphs: "put in order" };
-const SCRIPTS = ["h5p/player/main.bundle.js", "assets/runner.js", "assets/store.js", "assets/diff.js", "assets/tutor.js", "assets/editor.js", "assets/memory.js", "assets/catalog.js", "assets/app.js"];
+const SCRIPTS = ["h5p/player/main.bundle.js", "assets/runner.js", "assets/store.js", "assets/diff.js", "assets/tutor.js", "assets/editor.js", "assets/memory.js", "assets/catalog.js", "assets/app.js", "assets/speech-text.js", "assets/reader.js"];
 
 // ------------------------------------------------------------------ assets
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, "assets"), { recursive: true });
-for (const f of ["app.js", "app.css", "runner.js", "store.js", "diff.js", "tutor.js", "memory.js"]) cpSync(join(SITE, "assets", f), join(OUT, "assets", f));
+for (const f of ["app.js", "app.css", "runner.js", "store.js", "diff.js", "tutor.js", "memory.js", "speech-text.js", "reader.js", "reader.css", "tts-worker.js"]) cpSync(join(SITE, "assets", f), join(OUT, "assets", f));
+// The audio reader's natural voice: kokoro-js's self-contained browser build (it fetches the ONNX runtime from
+// jsDelivr and the Kokoro model from the Hugging Face hub on first use). tts-worker.js imports it. lib/vendor.mjs
+// downloads the pinned package and checks its integrity hash.
+cpSync(await vendorFile("kokoro-js", "package/dist/kokoro.web.js"), join(OUT, "assets/vendor/kokoro.web.js"));
 cpSync(join(SITE, "assets/hljs.css"), join(OUT, "assets/hljs.css"));   // our own palette: every colour ≥ 4.5:1 on the code background
 await esbuild({ entryPoints: [join(SITE, "lib/editor-entry.mjs")], bundle: true, format: "iife", minify: true, outfile: join(OUT, "assets/editor.js"), logLevel: "warning", legalComments: "none" });
 cpSync(join(SITE, "node_modules/h5p-standalone/dist"), join(OUT, "h5p/player"), { recursive: true });
@@ -148,7 +153,7 @@ ${predictBody(p.code, Math.min(5, p.expect.split("\n").length + 1), { why: false
 const NAV = [["home", "Home"], ...TOPICS.map((t) => [`t${t.slug}`, `${t.slug}.`, t.title]), ["review", "Review"]];
 const headerHtml = `<button type="button" class="skip">Skip to content</button><header class="site"><a class="brand" href="#home">JsLearn</a><nav aria-label="Site">
 ${NAV.map(([hash, label, title]) => `<a href="#${hash}" data-view="${hash}"${title ? ` title="${esc(`${label} ${title}`)}"` : ""}>${esc(label)}${title ? `<span class="nav-title"> ${esc(title)}</span>` : ""}${hash === "review" ? ' <span class="due-count badge" hidden></span>' : ""}</a>`).join("")}</nav></header>`;
-const headTags = `<title>JsLearn Interactive</title><link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/hljs.css">
+const headTags = `<title>JsLearn Interactive</title><link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/hljs.css"><link rel="stylesheet" href="assets/reader.css">
 ${SCRIPTS.map((x) => `<script defer src="${x}"></script>`).join("")}`;
 // #view is deliberately not a live region: route changes are announced through the short #route-status instead.
 const shellBody = `${headerHtml}<p id="route-status" class="sr-only" aria-live="polite"></p><div id="view"></div>`;
